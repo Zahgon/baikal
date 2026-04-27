@@ -40,12 +40,7 @@ class _StepBase:
     @classmethod
     def _get_super_class_with_init(cls):
         """Get super class that defines __init__"""
-        mro = cls.mro()
-        for super_class in mro[mro.index(_StepBase) + 1 :]:
-            if hasattr(super_class, "__init__"):
-                # object is the last class in the mro and it defines an __init__ method
-                # so this is guaranteed to return before the for loop finishes
-                return super_class
+        pass
 
     @classmethod
     def _get_param_names(cls):
@@ -55,42 +50,23 @@ class _StepBase:
         and a sklearn class, with the sklearn class being the next base class in
         the mro.
         """
-        super_class = cls._get_super_class_with_init()
-        return super()._get_param_names.__func__(super_class)
+        pass
 
     def _get_step_attr(self, attr):
-        n_nodes = len(self._nodes)
-        if n_nodes == 0:
-            raise AttributeError("{} has not been connected yet.".format(self.name))
-        elif n_nodes == 1:
-            return getattr(self._nodes[0], attr)
-        else:
-            raise AttributeError(
-                "{} has been connected {} times (it is a shared step). "
-                "Use `get_{}_at(port)` instead.".format(self.name, n_nodes, attr)
-            )
+        pass
 
     def _set_step_attr(self, attr, value):
-        n_nodes = len(self._nodes)
-        if n_nodes == 0:
-            raise AttributeError("{} has not been connected yet.".format(self.name))
-        elif n_nodes == 1:
-            setattr(self._nodes[0], attr, value)
-        else:
-            raise AttributeError(
-                "{} has been connected {} times (it is a shared step). "
-                "Use `set_{}_at(port)` instead.".format(self.name, n_nodes, attr)
-            )
+        pass
 
     @property
     def name(self):
         """Get the name of the step."""
-        return self._name
+        pass
 
     @property
     def n_outputs(self):
         """Get the number of outputs the step produces."""
-        return self._n_outputs
+        pass
 
     @property
     def inputs(self) -> List[DataPlaceholder]:
@@ -108,7 +84,7 @@ class _StepBase:
             If the step has not been called yet or it is a shared step
             (called several times).
         """
-        return self._get_step_attr("inputs")
+        pass
 
     @property
     def outputs(self) -> List[DataPlaceholder]:
@@ -126,7 +102,7 @@ class _StepBase:
             If the step has not been called yet or it is a shared step
             (called several times).
         """
-        return self._get_step_attr("outputs")
+        pass
 
     @property
     def targets(self) -> List[DataPlaceholder]:
@@ -144,7 +120,7 @@ class _StepBase:
             If the step has not been called yet or it is a shared step
             (called several times).
         """
-        return self._get_step_attr("targets")
+        pass
 
     @property
     def compute_func(self) -> Callable:
@@ -162,7 +138,7 @@ class _StepBase:
             If the step has not been called yet or it is a shared step
             (called several times).
         """
-        return self._get_step_attr("compute_func")
+        pass
 
     @compute_func.setter
     def compute_func(self, value: Callable):
@@ -181,7 +157,7 @@ class _StepBase:
             If the step has not been called yet or it is a shared step
             (called several times).
         """
-        self._set_step_attr("compute_func", value)
+        pass
 
     @property
     def fit_compute_func(self) -> Optional[Callable]:
@@ -199,7 +175,7 @@ class _StepBase:
             If the step has not been called yet or it is a shared step
             (called several times).
         """
-        return self._get_step_attr("fit_compute_func")
+        pass
 
     @fit_compute_func.setter
     def fit_compute_func(self, value: Optional[Callable]):
@@ -218,7 +194,7 @@ class _StepBase:
             If the step has not been called yet or it is a shared step
             (called several times).
         """
-        self._set_step_attr("fit_compute_func", value)
+        pass
 
     @property
     def trainable(self) -> bool:
@@ -236,7 +212,7 @@ class _StepBase:
             If the step has not been called yet or it is a shared step
             (called several times).
         """
-        return self._get_step_attr("trainable")
+        pass
 
     @trainable.setter
     def trainable(self, value: bool):
@@ -255,7 +231,7 @@ class _StepBase:
             If the step has not been called yet or it is a shared step
             (called several times).
         """
-        self._set_step_attr("trainable", value)
+        pass
 
     def get_inputs_at(self, port: int) -> List[DataPlaceholder]:
         """Get inputs at the specified port.
@@ -269,7 +245,7 @@ class _StepBase:
         -------
         List of inputs.
         """
-        return self._nodes[port].inputs
+        pass
 
     def get_outputs_at(self, port: int) -> List[DataPlaceholder]:
         """Get outputs at the specified port.
@@ -283,7 +259,7 @@ class _StepBase:
         -------
         List of outputs.
         """
-        return self._nodes[port].outputs
+        pass
 
     def get_targets_at(self, port: int) -> List[DataPlaceholder]:
         """Get targets at the specified port.
@@ -297,7 +273,7 @@ class _StepBase:
         -------
         List of targets.
         """
-        return self._nodes[port].targets
+        pass
 
     def get_compute_func_at(self, port: int) -> Callable:
         """Get compute function at the specified port.
@@ -311,7 +287,7 @@ class _StepBase:
         -------
         Callable
         """
-        return self._nodes[port].compute_func
+        pass
 
     def set_compute_func_at(self, port: int, value: Callable):
         """Set compute function at the specified port.
@@ -324,7 +300,7 @@ class _StepBase:
         value
             Compute function of the step.
         """
-        self._nodes[port].compute_func = value
+        pass
 
     def get_fit_compute_func_at(self, port: int) -> Optional[Callable]:
         """Get fit-compute function at the specified port.
@@ -338,7 +314,7 @@ class _StepBase:
         -------
         Callable or None
         """
-        return self._nodes[port].fit_compute_func
+        pass
 
     def set_fit_compute_func_at(self, port: int, value: Optional[Callable]):
         """Set fit-compute function at the specified port.
@@ -351,7 +327,7 @@ class _StepBase:
         value
             fit-compute function of the step. Pass ``None`` to disable it.
         """
-        self._nodes[port].fit_compute_func = value
+        pass
 
     def get_trainable_at(self, port: int) -> bool:
         """Get trainable flag at the specified port.
@@ -365,7 +341,7 @@ class _StepBase:
         -------
         bool
         """
-        return self._nodes[port].trainable
+        pass
 
     def set_trainable_at(self, port: int, value: bool):
         """Set trainable flag at the specified port.
@@ -378,7 +354,7 @@ class _StepBase:
         value
             Trainable flag.
         """
-        self._nodes[port].trainable = value
+        pass
 
 
 class Step(_StepBase):
@@ -430,7 +406,7 @@ class Step(_StepBase):
     if TYPE_CHECKING:  # pragma: no cover
 
         def fit(self, X, y, **fit_params):
-            return self
+            pass
 
     def __init__(self, *args, name: str = None, n_outputs: int = 1, **kwargs):
         # Necessary to use this class as a mixin
@@ -439,49 +415,10 @@ class Step(_StepBase):
         self._nodes = []  # type: List[Node]
 
     def _check_compute_func(self, compute_func):
-        if compute_func == "auto":
-            if hasattr(self, "predict"):
-                compute_func = self.predict
-            elif hasattr(self, "transform"):
-                compute_func = self.transform
-            else:
-                raise ValueError(
-                    "If `compute_func` is not specified, the class "
-                    "must implement a predict or transform method."
-                )
-        else:
-            if isinstance(compute_func, str):
-                compute_func = getattr(self, compute_func)
-            elif callable(compute_func):
-                pass
-            else:
-                raise ValueError(
-                    "If specified, `compute_func` must be either a "
-                    "string or a callable."
-                )
-        return compute_func
+        pass
 
     def _check_fit_compute_func(self, fit_compute_func):
-        if fit_compute_func == "auto":
-            if hasattr(self, "fit_predict"):
-                fit_compute_func = self.fit_predict
-            elif hasattr(self, "fit_transform"):
-                fit_compute_func = self.fit_transform
-            else:
-                fit_compute_func = None
-        else:
-            if isinstance(fit_compute_func, str):
-                fit_compute_func = getattr(self, fit_compute_func)
-            elif callable(fit_compute_func):
-                pass
-            elif fit_compute_func is None:
-                pass
-            else:
-                raise ValueError(
-                    "If specified, `fit_compute_func` must be either None, a string or"
-                    " a callable."
-                )
-        return fit_compute_func
+        pass
 
     def __call__(
         self,
@@ -638,12 +575,7 @@ class Step(_StepBase):
             return list(outputs)
 
     def _build_outputs(self) -> List[DataPlaceholder]:
-        port = len(self._nodes)
-        outputs = []
-        for i in range(self._n_outputs):
-            name = make_name(make_name(self._name, port, sep=":"), i)
-            outputs.append(DataPlaceholder(self, port, name))
-        return outputs
+        pass
 
     def __repr__(self):
         return self._repr()
@@ -664,17 +596,7 @@ class Step(_StepBase):
         -------
         repr string of the object.
         """
-        from baikal._core.pprint import _StepPrettyPrinter, post_process_repr
-
-        pp = _StepPrettyPrinter(
-            compact=True,
-            indent=1,
-            indent_at_name=True,
-            n_max_elements_to_show=n_max_elements_to_show,
-            depth=depth,
-        )
-        repr_ = pp.pformat(self)
-        return post_process_repr(repr_, n_char_max)
+        pass
 
 
 class InputStep(_StepBase):
@@ -749,49 +671,31 @@ class Node:
 
     @property
     def step(self):
-        return self._step
+        pass
 
     @step.setter
     def step(self, new_step):
-        old_step = self._step
-        self._step = new_step
-
-        # Update outputs of old step to point to the new step
-        # Note that the dataplaceholders keep the name from the old step
-        # TODO: Maybe the output dataplaceholders should be replaced too
-        for output in self._outputs:
-            output._step = new_step
-
-        # Special process to transfer functions:
-        # if it is a bound method get the corresponding method bound to the
-        # new step otherwise leave it as is.
-        # Note that Step._check_[fit_]compute_func guarantees step.[fit_]compute_func
-        # is a callable (i.e: assert callable(old_step.[fit_]compute_func) passes)
-        for attr_name in ("fit_func", "compute_func", "fit_compute_func"):
-            old_attr = getattr(self, attr_name)
-            if inspect.ismethod(old_attr):
-                assert old_attr.__self__ is old_step
-                setattr(self, attr_name, getattr(new_step, old_attr.__name__))
+        pass
 
     @property
     def inputs(self):
-        return self._inputs
+        pass
 
     @property
     def outputs(self):
-        return self._outputs
+        pass
 
     @property
     def targets(self):
-        return self._targets
+        pass
 
     @property
     def port(self):
-        return self.step._nodes.index(self)
+        pass
 
     @property
     def name(self):
-        return make_name(self.step.name, self.port, sep=":")
+        pass
 
 
 # Notes on typing:

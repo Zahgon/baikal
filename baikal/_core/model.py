@@ -19,17 +19,7 @@ def try_and_raise_with_cause(action):
     """
 
     def decorator(func):
-        def decorated(self, *args, **kwargs):
-            node = args[0]
-            try:
-                return func(self, *args, **kwargs)
-            except Exception as e:
-                message = "{} failed at {}. See above for details.".format(
-                    action, node.name
-                )
-                raise RuntimeError(message) from e
-
-        return decorated
+        pass
 
     return decorator
 
@@ -237,40 +227,16 @@ class Model(Step):
         data: Union[ArrayLikes, DataDict],
         data_placeholders: List[DataPlaceholder],
     ) -> Dict[DataPlaceholder, ArrayLike]:
-        if isinstance(data, dict):
-            return self._normalize_dict(data)
-        else:
-            return self._normalize_list(data, data_placeholders)
+        pass
 
     def _normalize_dict(self, data: DataDict) -> Dict[DataPlaceholder, ArrayLike]:
-        data_norm = {}
-        for key, value in data.items():
-            key = self.get_data_placeholder(
-                key.name if isinstance(key, DataPlaceholder) else key
-            )
-            data_norm[key] = value
-        return data_norm
+        pass
 
     @staticmethod
     def _normalize_list(
         data: ArrayLikes, data_placeholders: List[DataPlaceholder]
     ) -> Dict[DataPlaceholder, ArrayLike]:
-        data = listify(data)
-
-        try:
-            data_norm = dict(safezip2(data_placeholders, data))
-
-        except ValueError as e:
-            # TODO: Improve this message
-            message = (
-                "When passing inputs/outputs as a list or a single array, "
-                "the number of arrays must match the number of inputs/outputs "
-                "specified at instantiation. "
-                "Got {}, expected: {}.".format(len(data), len(data_placeholders))
-            )
-            raise ValueError(message) from e
-
-        return data_norm
+        pass
 
     def get_step(self, name: str) -> Step:
         """Get a step (graph node) in the model by name.
@@ -301,10 +267,7 @@ class Model(Step):
         -------
         The data placeholder.
         """
-        # If the step names are unique, so are the data_placeholder names
-        if name in self._data_placeholders.keys():
-            return self._data_placeholders[name]
-        raise ValueError("{} was not found in the model.".format(name))
+        pass
 
     def fit(
         self,
@@ -349,82 +312,7 @@ class Model(Step):
         -------
 
         """
-        # TODO: Add better error message to know which step failed in case of any error
-        # TODO: Consider using joblib's Parallel and Memory classes to parallelize and cache computations
-        # In graph parlance, the 'parallelizable' paths of a graph are called 'disjoint paths'
-        # https://stackoverflow.com/questions/37633941/get-list-of-parallel-paths-in-a-directed-graph
-        # TODO: How to behave when fit was called on a Model (and Step) that is trainable=False?
-
-        # input/output normalization
-        X_norm = self._normalize_data(X, self._internal_inputs)
-        for input in self._internal_inputs:
-            if input not in X_norm:
-                raise ValueError("Missing input {}.".format(input))
-
-        if y is not None:
-            y_norm = self._normalize_data(y, self._internal_targets)
-            for target in self._internal_targets:
-                if target not in y_norm:
-                    raise ValueError("Missing target {}.".format(target))
-        else:
-            y_norm = {}
-
-        # Get steps and their fit_params
-        # We allow unused targets to allow modifying the trainable flags
-        # without having to change the targets accordingly.
-        nodes = self._get_required_nodes(
-            X_norm,
-            y_norm,
-            self._internal_outputs,
-            allow_unused_targets=True,
-            ignore_trainable_false=False,
-        )
-        fit_params_steps = defaultdict(dict)  # type: Dict[Step, Dict]
-        for param_key, param_value in fit_params.items():
-            # TODO: Add check for __. Add error message if step was not found
-            step_name, _, param_name = param_key.partition("__")
-            step = self.get_step(step_name)
-            fit_params_steps[step.name][param_name] = param_value
-
-        # Intermediate results are stored here
-        # keys: DataPlaceholder instances, values: actual data (e.g. numpy arrays)
-        results_cache = dict()
-        results_cache.update(X_norm)
-        results_cache.update(y_norm)
-
-        for node in nodes:
-            # TODO: Add a step.current_port attribute.
-            # This attribute would be useful for introspection
-            # during graph runtime to know which port is currently
-            # under execution. This attribute can be used to choose
-            # the appropriate compute_func in fit_compute_func.
-            # The value would be always None when the graph is not
-            # running (i.e. executing Model.fit or Model.predict)
-            # and would be set to the appropriate value by the graph
-            # runtime via a context manager.
-            Xs = [results_cache[i] for i in node.inputs]
-            successors = list(self.graph.successors(node))
-
-            if not node.trainable:
-                if successors:
-                    self._compute_node(node, Xs, results_cache)
-                continue
-
-            ys = [results_cache[t] for t in node.targets]
-            fit_params = fit_params_steps.get(node.step.name, {})
-
-            if node.fit_compute_func is not None:
-                self._fit_compute_node(node, Xs, ys, results_cache, **fit_params)
-                continue
-
-            # ----- default behavior
-            if node.fit_func is not None:
-                self._fit_node(node, Xs, ys, **fit_params)
-
-            if successors:
-                self._compute_node(node, Xs, results_cache)
-
-        return self
+        pass
 
     def predict(
         self,
@@ -449,46 +337,11 @@ class Model(Step):
         array-like or list of array-like
             The computed outputs.
         """
-        # Intermediate results are stored here
-        results_cache = dict()  # type: Dict[DataPlaceholder, ArrayLike]
-
-        # Normalize inputs
-        X_norm = self._normalize_data(X, self._internal_inputs)
-
-        # Get required outputs
-        if output_names is None:
-            outputs = self._internal_outputs
-        else:
-            output_names = listify(output_names)
-            if len(set(output_names)) != len(output_names):
-                raise ValueError("output_names must be unique.")
-            outputs = [self.get_data_placeholder(output) for output in output_names]
-
-        # We allow unused inputs to allow debugging different outputs
-        # without having to change the inputs accordingly.
-        nodes = self._get_required_nodes(
-            X_norm, [], outputs, allow_unused_inputs=True, follow_targets=False
-        )
-
-        # Compute
-        results_cache.update(X_norm)
-
-        for node in nodes:
-            Xs = [results_cache[i] for i in node.inputs]
-            self._compute_node(node, Xs, results_cache)
-
-        output_data = [results_cache[o] for o in outputs]
-        if len(output_data) == 1:
-            return output_data[0]
-        else:
-            return output_data
+        pass
 
     @try_and_raise_with_cause(action="fit")
     def _fit_node(self, node, Xs, ys, **fit_params):
-        if ys:
-            node.fit_func(unlistify(Xs), unlistify(ys), **fit_params)
-        else:
-            node.fit_func(unlistify(Xs), **fit_params)
+        pass
 
     @try_and_raise_with_cause(action="compute")
     def _compute_node(self, node, Xs, cache):
@@ -496,34 +349,16 @@ class Model(Step):
         # This happens when recomputing a step that had a subset of its outputs already passed in the inputs.
         # TODO: Some regressors have extra options in their predict method, and they return a tuple of arrays.
         # https://scikit-learn.org/stable/glossary.html#term-predict
-        output_data = node.compute_func(unlistify(Xs))
-        output_data = listify(output_data)
-        self._update_cache(cache, output_data, node)
+        pass
 
     @try_and_raise_with_cause(action="fit_compute")
     def _fit_compute_node(self, node, Xs, ys, cache, **fit_params):
         # TODO: same as _compute_node TODO?
-        if ys:
-            output_data = node.fit_compute_func(
-                unlistify(Xs), unlistify(ys), **fit_params
-            )
-        else:
-            output_data = node.fit_compute_func(unlistify(Xs), **fit_params)
-        output_data = listify(output_data)
-        self._update_cache(cache, output_data, node)
+        pass
 
     @staticmethod
     def _update_cache(cache, output_data, node):
-        try:
-            cache.update(safezip2(node.outputs, output_data))
-        except ValueError as e:
-            message = (
-                "The number of output data elements ({}) does not match "
-                "the number of {} outputs ({}).".format(
-                    len(output_data), node.step.name, len(node.outputs)
-                )
-            )
-            raise RuntimeError(message) from e
+        pass
 
     def get_params(self, deep=True):
         """Get the parameters of the model.
@@ -538,16 +373,7 @@ class Model(Step):
         params
             Parameter names mapped to their values.
         """
-        # InputSteps are excluded
-        params = {}
-        for step in self._steps.values():
-            if isinstance(step, InputStep):
-                continue
-            params[step.name] = step
-            if hasattr(step, "get_params"):
-                for param_name, value in step.get_params(deep).items():
-                    params["{}__{}".format(step.name, param_name)] = value
-        return params
+        pass
 
     def set_params(self, **params):
         """Set the parameters of the model.
@@ -606,13 +432,11 @@ class Model(Step):
     @property
     def graph(self):
         """Get the graph associated to the model."""
-        return self._graph
+        pass
 
     def __repr__(self):
         def data_placeholders_repr_short(data_placeholders: List[DataPlaceholder]):
-            if len(data_placeholders) == 1:
-                return data_placeholders[0].name
-            return "[{}]".format(", ".join(d.name for d in data_placeholders))
+            pass
 
         class_name = type(self).__name__
         args = [

@@ -48,9 +48,7 @@ class SKLearnWrapper:
         params
             Parameter names mapped to their values.
         """
-        params = self._model.get_params(deep=True)
-        params["build_fn"] = self.build_fn
-        return params
+        pass
 
     def set_params(self, **params) -> "SKLearnWrapper":
         """Set the parameters of this estimator.
@@ -87,8 +85,7 @@ class SKLearnWrapper:
         -------
         self
         """
-        self._model.fit(X, y, **fit_params)
-        return self
+        pass
 
     def predict(self, X):
         """Predict with the wrapped model.
@@ -106,9 +103,9 @@ class SKLearnWrapper:
         -----
         outputs argument is currently unsupported.
         """
-        return self._model.predict(X)
+        pass
 
     @property
     def model(self):
         """Get the wrapped model."""
-        return self._model
+        pass

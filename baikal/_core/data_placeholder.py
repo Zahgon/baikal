@@ -29,19 +29,19 @@ class DataPlaceholder:
 
     @property
     def step(self):
-        return self._step
+        pass
 
     @property
     def port(self):
-        return self._port
+        pass
 
     @property
     def name(self):
-        return self._name
+        pass
 
     @property
     def node(self):
-        return self.step._nodes[self.port]
+        pass
 
     def __repr__(self):
         attrs = ["step", "port", "name"]

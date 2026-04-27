@@ -37,9 +37,7 @@ class DiGraph:
         self._predecessors[to_node][from_node].update(edge_data)
 
     def get_edge_data(self, from_node, to_node):
-        self._check_node_in_graph(from_node)
-        self._check_node_in_graph(to_node)
-        return self._successors[from_node][to_node]
+        pass
 
     def __contains__(self, node):
         return node in self._successors
@@ -53,31 +51,19 @@ class DiGraph:
 
     @property
     def edges(self):
-        for from_node in self._successors:
-            for to_node in self._successors[from_node]:
-                edge_data = self._successors[from_node][to_node]
-                yield (from_node, to_node, edge_data)
+        pass
 
     def successors(self, node):
-        self._check_node_in_graph(node)
-        return iter(self._successors[node])
+        pass
 
     def predecessors(self, node):
-        self._check_node_in_graph(node)
-        return iter(self._predecessors[node])
+        pass
 
     def ancestors(self, node):
-        self._check_node_in_graph(node)
-
-        ancestors = set()
-        for predecessor in self._predecessors[node]:
-            ancestors.add(predecessor)
-            ancestors |= self.ancestors(predecessor)
-        return ancestors
+        pass
 
     def in_degree(self, node):
-        self._check_node_in_graph(node)
-        return len(self._predecessors[node])
+        pass
 
     def _check_node_in_graph(self, node):
         if node not in self:

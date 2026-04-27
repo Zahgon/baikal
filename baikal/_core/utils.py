@@ -85,8 +85,8 @@ class SimpleCache:
 
     @property
     def hits(self):
-        return self._hits
+        pass
 
     @property
     def misses(self):
-        return self._misses
+        pass
